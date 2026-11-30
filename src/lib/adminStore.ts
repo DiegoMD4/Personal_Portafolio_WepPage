@@ -15,10 +15,11 @@ import {
 } from "firebase/auth";
 import { auth, db } from "./firebase";
 import { DEFAULT_PROJECTS, type Project } from "../data/projects";
+import { DEFAULT_EXPERIENCE, type ExperienceItem } from "../data/experience";
 import { DEFAULT_CVS, type CvFile, type CvLang } from "../data/cvs";
 
 export { DEFAULT_CVS };
-export type { CvFile, CvLang };
+export type { CvFile, CvLang, ExperienceItem };
 
 /* ===== Proyectos (colección "projects") ===== */
 
@@ -47,6 +48,46 @@ export async function deleteProject(id: string) {
 export async function seedDefaultProjects() {
   const batch = writeBatch(db);
   DEFAULT_PROJECTS.forEach((p, i) => batch.set(doc(db, "projects", p.id), { ...p, order: i }));
+  await batch.commit();
+}
+
+/* ===== Experiencia (colección "experience") ===== */
+
+export async function fetchExperience(): Promise<ExperienceItem[]> {
+  const snap = await getDocs(collection(db, "experience"));
+  return snap.docs
+    .map((d) => d.data() as ExperienceItem)
+    .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+}
+
+export async function saveExperience(item: ExperienceItem, order: number) {
+  const clean: Record<string, unknown> = {};
+  Object.entries({ ...item, order }).forEach(([k, v]) => {
+    if (v !== undefined) clean[k] = v;
+  });
+  await setDoc(doc(db, "experience", item.id), clean);
+}
+
+/** Reescribe el campo `order` de todos los ítems según el arreglo recibido. */
+export async function reorderExperience(ids: string[]) {
+  const batch = writeBatch(db);
+  ids.forEach((id, i) => batch.update(doc(db, "experience", id), { order: i }));
+  await batch.commit();
+}
+
+export async function deleteExperience(id: string) {
+  await deleteDoc(doc(db, "experience", id));
+}
+
+export async function seedDefaultExperience() {
+  const batch = writeBatch(db);
+  DEFAULT_EXPERIENCE.forEach((i, idx) => {
+    const clean: Record<string, unknown> = { order: idx };
+    Object.entries(i).forEach(([k, v]) => {
+      if (v !== undefined) clean[k] = v;
+    });
+    batch.set(doc(db, "experience", i.id), clean);
+  });
   await batch.commit();
 }
 

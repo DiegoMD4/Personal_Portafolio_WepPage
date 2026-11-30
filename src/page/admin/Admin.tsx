@@ -20,13 +20,12 @@ import {
   seedDefaultProjects,
 } from "../../lib/adminStore";
 import { ALL_TAGS, type Project, type ProjectTag } from "../../data/projects";
+import ExperienceManager from "./ExperienceManager";
+import { inputClasses } from "./shared";
 
 // Límites por documento de Firestore (1 MB); el base64 pesa ~33% más que el archivo.
 const MAX_PDF_SIZE = 700 * 1024;
 const MAX_IMG_SIZE = 600 * 1024;
-
-const inputClasses =
-  "box-border w-full bg-night border border-night-line rounded-xl px-4 py-3 text-[14.5px] text-night-text outline-none focus:border-accent focus:ring-[3px] focus:ring-accent/25";
 
 function formatSize(bytes: number) {
   return bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
@@ -92,8 +91,8 @@ function Login() {
           </span>
           <h1 className="m-0 font-display text-[26px] font-bold text-night-text">Zona administrativa</h1>
           <p className="m-0 text-[14.5px] leading-relaxed text-night-mute">
-            Ruta privada <span className="font-mono text-accent-bright">/admin</span> para gestionar los CV y los
-            proyectos del portafolio.
+            Ruta privada <span className="font-mono text-accent-bright">/admin</span> para gestionar los CV, los
+            proyectos y la experiencia del portafolio.
           </p>
         </div>
 
@@ -602,6 +601,10 @@ function Dashboard() {
             <CvCard lang="es" title="CV en Español" badge="ES" />
             <CvCard lang="en" title="CV in English" badge="EN" />
           </div>
+        </section>
+
+        <section>
+          <ExperienceManager />
         </section>
 
         <section>
